@@ -43,6 +43,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -98,6 +99,12 @@ typedef struct _sc3 {
 	   is only touched by the audio thread. 5 ms linear ramp. */
 	std::atomic<float> gain_target;
 	float gain;
+	/* `info` diagnostics, written by perform64: peak of the last block that left
+	   the audio outlets, blocks run, `numouts`, NULL slots (bit i = outs[i]). */
+	std::atomic<float> outPeak;
+	std::atomic<long> dspBlocks;
+	std::atomic<long> dspNumouts;
+	std::atomic<unsigned> dspNulls;
 	/* the "eval is not returning" error was already posted for the eval in
 	   flight (cleared when sclang goes back to idle). */
 	int stuck_warned;
@@ -470,6 +477,22 @@ static void sc3_report_status(t_sc3 *x)
 		         eng.inputFeedPeak(2), eng.inputFeedPeak(3));
 	}
 	sc3_post(x, "  classLibrary=%s ugens=%s", st.classLibraryDir.c_str(), st.ugensPath.c_str());
+	/* peak = 0: the engine produces nothing. peak > 0 with silence: the loss is
+	   downstream. `S` = signal buffer, `-` = NULL slot. */
+	{
+		char slots[20] = "(no block yet)";
+		const long n = std::min<long>(x->dspNumouts.load(std::memory_order_relaxed), 8);
+		const unsigned mask = x->dspNulls.load(std::memory_order_relaxed);
+		if (x->dspBlocks.load(std::memory_order_relaxed) > 0) {
+			for (long i = 0; i < n; ++i)
+				slots[i] = ((mask >> i) & 1u) ? '-' : 'S';
+			slots[n] = 0;
+		}
+		sc3_post(x, "  dsp64: blocks=%ld numouts=%ld slots=%s peak=%.4f",
+		         x->dspBlocks.load(std::memory_order_relaxed),
+		         x->dspNumouts.load(std::memory_order_relaxed), slots,
+		         (double)x->outPeak.load(std::memory_order_relaxed));
+	}
 }
 
 /* ------------------------------------------------------------------ mensajes */
@@ -1041,6 +1064,16 @@ static void sc3_perform64(t_sc3 *x, t_object *dsp64, double **ins, long numins,
 {
 	(void)dsp64; (void)flags; (void)userparam;
 
+	{
+		unsigned mask = 0;
+		const long n = std::min<long>(numouts, 16);
+		for (long i = 0; i < n; ++i)
+			if (!outs[i])
+				mask |= 1u << i;
+		x->dspNulls.store(mask, std::memory_order_relaxed);
+		x->dspNumouts.store(numouts, std::memory_order_relaxed);
+	}
+
 	/* `eng.isReady()` is about the SHARED World, not about this object.
 	   An instance that never attached (no `open`/eval/panic) or that was `close`d
 	   must not listen: it reads buses that another instance's code may be writing,
@@ -1110,6 +1143,14 @@ static void sc3_perform64(t_sc3 *x, t_object *dsp64, double **ins, long numins,
 				outs[ch][i] *= (double)g;
 	}
 	x->gain = g;
+
+	float pk = 0.0f;
+	for (long ch = 0; ch < nch; ++ch)
+		for (long i = 0; i < sampleframes; ++i)
+			pk = std::max(pk, (float)std::fabs(outs[ch][i]));
+	x->outPeak.store(pk, std::memory_order_relaxed);
+	x->dspBlocks.store(x->dspBlocks.load(std::memory_order_relaxed) + 1,
+	                   std::memory_order_relaxed);
 }
 
 /* --- 3.3: pump with DSP off -----------------------------------------------
@@ -1389,7 +1430,9 @@ static void *sc3_new(t_symbol *s, long argc, t_atom *argv)
 
 	/* Each outlet_new() goes to the left of the existing ones, so the text outlets
 	   come first and end up rightmost. perform64's `outs` follow the signal
-	   outlets left to right: outs[0] = ch 0 = bus busoff. */
+	   outlets left to right: outs[0] = ch 0 = bus busoff. Measured in Max 9.2.2
+	   (patchers/tests/sc3-channels.maxpat): upstream's creation-order mapping
+	   (gus74vv/sc3-tilde 39cf106) swaps left and right. */
 	x->out_post = outlet_new(x, NULL);
 	x->out_err  = outlet_new(x, NULL);
 	for (long ch = 0; ch < x->nchan; ++ch)
@@ -1402,6 +1445,10 @@ static void *sc3_new(t_symbol *s, long argc, t_atom *argv)
 	x->boot_seen = 0;
 	x->gain = 1.0f;
 	x->gain_target.store(1.0f);
+	x->outPeak.store(0.0f);
+	x->dspBlocks.store(0);
+	x->dspNumouts.store(0);
+	x->dspNulls.store(0u);
 	x->clock = clock_new(x, (method)sc3_flush);
 	clock_delay(x->clock, 200);
 	x->stop_clock = clock_new(x, (method)sc3_finish_stop);

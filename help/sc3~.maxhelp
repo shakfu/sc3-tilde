@@ -4,12 +4,12 @@
         "appversion": {
             "major": 9,
             "minor": 2,
-            "revision": 1,
+            "revision": 2,
             "architecture": "x64",
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 176.0, 146.0, 734.0, 720.0 ],
+        "rect": [ 176.0, 146.0, 712.0, 689.0 ],
         "default_fontsize": 13.0,
         "showrootpatcherontab": 0,
         "showontab": 0,
@@ -27,12 +27,12 @@
                         "appversion": {
                             "major": 9,
                             "minor": 2,
-                            "revision": 1,
+                            "revision": 2,
                             "architecture": "x64",
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 176.0, 172.0, 734.0, 694.0 ],
+                        "rect": [ 176.0, 172.0, 712.0, 663.0 ],
                         "default_fontsize": 13.0,
                         "showontab": 1,
                         "boxes": [
@@ -60,7 +60,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 20.0, 158.0, 44.0, 23.0 ],
+                                    "patching_rect": [ 49.0, 411.0, 44.0, 23.0 ],
                                     "text": "open"
                                 }
                             },
@@ -73,7 +73,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 70.0, 158.0, 52.0, 23.0 ],
+                                    "patching_rect": [ 99.0, 411.0, 52.0, 23.0 ],
                                     "text": "close"
                                 }
                             },
@@ -86,7 +86,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 125.0, 158.0, 44.0, 23.0 ],
+                                    "patching_rect": [ 154.0, 411.0, 44.0, 23.0 ],
                                     "text": "info"
                                 }
                             },
@@ -99,7 +99,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 175.0, 158.0, 52.0, 23.0 ],
+                                    "patching_rect": [ 204.0, 411.0, 52.0, 23.0 ],
                                     "text": "panic"
                                 }
                             },
@@ -109,12 +109,12 @@
                                     "fontname": "Arial",
                                     "fontsize": 13.0,
                                     "id": "obj-6",
-                                    "linecount": 2,
+                                    "linecount": 4,
                                     "maxclass": "comment",
                                     "numinlets": 1,
                                     "numoutlets": 0,
-                                    "patching_rect": [ 240.0, 151.5, 403.0, 40.0 ],
-                                    "text": "open boots sclang + scsynth in the background (about 4 s); the Max console says booting, then ready. info posts the state."
+                                    "patching_rect": [ 269.0, 404.0, 371.0, 69.0 ],
+                                    "text": "open boots sclang + scsynth in the background (about 4 s)\nclose stops it;\ninfo posts the state.\npanic stops audio"
                                 }
                             },
                             {
@@ -125,7 +125,7 @@
                                     "numinlets": 1,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 20.0, 203.0, 620.0, 250.0 ],
+                                    "patching_rect": [ 20.0, 144.0, 620.0, 250.0 ],
                                     "sc_code_caret": 112,
                                     "sc_code_scroll": 0,
                                     "sc_code_text": "// Click in this editor. Put the caret on a line and press Shift+Return.\n{ SinOsc.ar([440, 443], 0, 0.1) }.play;\n\n// Cmd+Return evaluates the ( ... ) block around the caret.\n(\n{\n    var trig = Impulse.kr(4);\n    var freq = TRand.kr(200, 800, trig);\n    var sig = SinOsc.ar(freq) * Decay2.kr(trig, 0.01, 0.25) * 0.2;\n    Pan2.ar(sig, LFNoise1.kr(0.5))\n}.play;\n)\n\n// Stop: Ctrl+. in this editor, or click panic.\n",
@@ -141,7 +141,7 @@
                                     "numinlets": 1,
                                     "numoutlets": 4,
                                     "outlettype": [ "signal", "signal", "", "" ],
-                                    "patching_rect": [ 20.0, 473.0, 62.0, 23.0 ],
+                                    "patching_rect": [ 20.0, 473.0, 96.99999999999999, 23.0 ],
                                     "text": "sc3~ 2"
                                 }
                             },
@@ -155,7 +155,7 @@
                                     "maxclass": "comment",
                                     "numinlets": 1,
                                     "numoutlets": 0,
-                                    "patching_rect": [ 95.0, 473.0, 345.0, 40.0 ],
+                                    "patching_rect": [ 269.0, 518.5, 345.0, 40.0 ],
                                     "text": "Outlets: left to right: audio ch 0, audio ch 1, error, post. \nThe text also prints in the Max console."
                                 }
                             },
@@ -259,15 +259,37 @@
                         "appversion": {
                             "major": 9,
                             "minor": 2,
-                            "revision": 1,
+                            "revision": 2,
                             "architecture": "x64",
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 0.0, 26.0, 734.0, 694.0 ],
+                        "rect": [ 0.0, 26.0, 712.0, 663.0 ],
                         "default_fontsize": 13.0,
                         "showontab": 1,
                         "boxes": [
+                            {
+                                "box": {
+                                    "id": "obj-17",
+                                    "maxclass": "message",
+                                    "numinlets": 2,
+                                    "numoutlets": 1,
+                                    "outlettype": [ "" ],
+                                    "patching_rect": [ 128.0, 90.0, 44.0, 23.0 ],
+                                    "text": "freeall"
+                                }
+                            },
+                            {
+                                "box": {
+                                    "id": "obj-15",
+                                    "maxclass": "message",
+                                    "numinlets": 2,
+                                    "numoutlets": 1,
+                                    "outlettype": [ "" ],
+                                    "patching_rect": [ 72.0, 90.0, 40.0, 23.0 ],
+                                    "text": "panic"
+                                }
+                            },
                             {
                                 "box": {
                                     "fontname": "Arial",
@@ -303,9 +325,9 @@
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
                                     "patching_rect": [ 20.0, 125.0, 305.0, 210.0 ],
-                                    "sc_code_caret": 123,
+                                    "sc_code_caret": 116,
                                     "sc_code_scroll": 0,
-                                    "sc_code_text": "// Evaluated through [sc3~ 2 0]: ~sc3out = 0\n[~sc3out, ~sc3n].postln;\n\na = { SinOsc.ar([220, 221], 0, 0.08) }.play;\na.free;\n",
+                                    "sc_code_text": "// Evaluated through [sc3~ 2 0]: ~sc3out = 0\n[~sc3out, ~sc3n].postln;\n\na = { SinOsc.ar([220, 221], 0, 0.08) }.play;\n\na.free;\n",
                                     "snippets": ""
                                 }
                             },
@@ -318,9 +340,9 @@
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
                                     "patching_rect": [ 335.0, 125.0, 357.0, 210.0 ],
-                                    "sc_code_caret": 211,
-                                    "sc_code_scroll": 26,
-                                    "sc_code_text": "// Evaluated through [sc3~ 2 2]: ~sc3out = 2\n[~sc3out, ~sc3n].postln;\n\n(\nb = {\n    var sig = LFSaw.ar([330, 331]) * 0.05;\n    Out.ar(~sc3out, RLPF.ar(sig, LFNoise1.kr(1).range(400, 2000), 0.3))\n}.play;\n)\nb.free;\n",
+                                    "sc_code_caret": 200,
+                                    "sc_code_scroll": 2,
+                                    "sc_code_text": "// Evaluated through [sc3~ 2 2]: ~sc3out = 2\n[~sc3out, ~sc3n].postln;\n\nb = {\n    var sig = LFSaw.ar([330, 331]) * 0.05;\n    Out.ar(~sc3out, RLPF.ar(sig, LFNoise1.kr(1).range(400, 2000), 0.3))\n}.play;\n\nb.free;\n",
                                     "snippets": ""
                                 }
                             },
@@ -409,7 +431,7 @@
                                     "maxclass": "comment",
                                     "numinlets": 1,
                                     "numoutlets": 0,
-                                    "patching_rect": [ 74.5, 78.0, 378.0, 40.0 ],
+                                    "patching_rect": [ 200.0, 81.5, 382.0, 40.0 ],
                                     "text": "One open boots the engine; the second object attaches to it. \npanic, freeall and the nodes are shared by both."
                                 }
                             },
@@ -428,6 +450,34 @@
                             }
                         ],
                         "lines": [
+                            {
+                                "patchline": {
+                                    "destination": [ "obj-5", 0 ],
+                                    "order": 1,
+                                    "source": [ "obj-15", 0 ]
+                                }
+                            },
+                            {
+                                "patchline": {
+                                    "destination": [ "obj-6", 0 ],
+                                    "order": 0,
+                                    "source": [ "obj-15", 0 ]
+                                }
+                            },
+                            {
+                                "patchline": {
+                                    "destination": [ "obj-5", 0 ],
+                                    "order": 1,
+                                    "source": [ "obj-17", 0 ]
+                                }
+                            },
+                            {
+                                "patchline": {
+                                    "destination": [ "obj-6", 0 ],
+                                    "order": 0,
+                                    "source": [ "obj-17", 0 ]
+                                }
+                            },
                             {
                                 "patchline": {
                                     "destination": [ "obj-5", 0 ],
@@ -532,12 +582,12 @@
                         "appversion": {
                             "major": 9,
                             "minor": 2,
-                            "revision": 1,
+                            "revision": 2,
                             "architecture": "x64",
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 0.0, 26.0, 734.0, 694.0 ],
+                        "rect": [ 0.0, 26.0, 712.0, 663.0 ],
                         "default_fontsize": 13.0,
                         "showontab": 1,
                         "boxes": [
@@ -714,7 +764,7 @@
                                     "numinlets": 1,
                                     "numoutlets": 4,
                                     "outlettype": [ "signal", "signal", "", "" ],
-                                    "patching_rect": [ 20.0, 395.0, 62.0, 23.0 ],
+                                    "patching_rect": [ 20.0, 454.0, 62.0, 23.0 ],
                                     "text": "sc3~ 2"
                                 }
                             },
@@ -735,7 +785,7 @@
                                     "maxclass": "newobj",
                                     "numinlets": 1,
                                     "numoutlets": 0,
-                                    "patching_rect": [ 120.0, 440.0, 126.0, 23.0 ],
+                                    "patching_rect": [ 129.0, 484.0, 126.0, 23.0 ],
                                     "text": "print sc-error"
                                 }
                             },
@@ -747,7 +797,7 @@
                                     "maxclass": "newobj",
                                     "numinlets": 1,
                                     "numoutlets": 0,
-                                    "patching_rect": [ 250.0, 440.0, 118.0, 23.0 ],
+                                    "patching_rect": [ 259.0, 484.0, 118.0, 23.0 ],
                                     "text": "print sc-post"
                                 }
                             },
@@ -760,7 +810,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 380.0, 380.0, 84.0, 23.0 ],
+                                    "patching_rect": [ 419.0, 403.0, 84.0, 23.0 ],
                                     "text": "console 0"
                                 }
                             },
@@ -773,7 +823,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 470.0, 380.0, 84.0, 23.0 ],
+                                    "patching_rect": [ 509.0, 403.0, 84.0, 23.0 ],
                                     "text": "console 1"
                                 }
                             },
@@ -788,7 +838,7 @@
                                     "maxclass": "comment",
                                     "numinlets": 1,
                                     "numoutlets": 0,
-                                    "patching_rect": [ 380.0, 410.0, 260.0, 69.0 ],
+                                    "patching_rect": [ 389.0, 454.0, 260.0, 69.0 ],
                                     "text": "console 0: text goes only to the two text outlets (wire [print] there). console 1 (default): also to the Max console."
                                 }
                             },
@@ -918,12 +968,12 @@
                         "appversion": {
                             "major": 9,
                             "minor": 2,
-                            "revision": 1,
+                            "revision": 2,
                             "architecture": "x64",
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 0.0, 26.0, 734.0, 694.0 ],
+                        "rect": [ 0.0, 26.0, 712.0, 663.0 ],
                         "default_fontsize": 13.0,
                         "showontab": 1,
                         "boxes": [
@@ -1120,12 +1170,12 @@
                         "appversion": {
                             "major": 9,
                             "minor": 2,
-                            "revision": 1,
+                            "revision": 2,
                             "architecture": "x64",
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 0.0, 26.0, 734.0, 694.0 ],
+                        "rect": [ 0.0, 26.0, 712.0, 663.0 ],
                         "default_fontsize": 13.0,
                         "showontab": 1,
                         "boxes": [

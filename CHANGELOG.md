@@ -22,7 +22,13 @@ Changes in this fork, relative to upstream [gus74vv/sc3-tilde](https://github.co
 
 - `.github/workflows/build.yml` is the only workflow: run by hand, it builds, runs `make test`, zips the package and, when run on a tag, creates a release. Its SuperCollider cache is keyed on `SC_TAG` and `source/scripts/build_sc.sh`, the `make sc` recipe, so other `Makefile` edits do not trigger a rebuild. The Max package template's `main.yml` and `package.yml` are removed; they built on Windows, which this macOS-only code cannot.
 
-- `sc3~` outlets follow the MSP convention: audio first, left to right `ch 0 … ch n-1`, then `error`, then `post` (rightmost). The audio outlets used to be rightmost. Patches saved with the old layout reconnect by outlet index, so their audio cables now land on the wrong outlets; the bundled help and example patches are rewired. `sc3~.maxhelp` also had its two `dac~` cables crossed, which swapped left and right; they are straightened.
+- `sc3~` outlets follow the MSP convention: audio first, left to right `ch 0 … ch n-1`, then `error`, then `post` (rightmost). The audio outlets used to be rightmost. Patches saved with the old layout reconnect by outlet index, so their audio cables now land on the wrong outlets; the bundled help and example patches are rewired. `sc3~.maxhelp` also had its two `dac~` cables crossed, which swapped left and right; they are straightened. Upstream 0.16 maps `outs[]` by outlet creation order instead (gus74vv/sc3-tilde `39cf106`); in Max 9.2.2 that swaps left and right, because `outs[]` follows outlet position (`patchers/tests/sc3-channels.maxpat`).
+
+- `patchers/tests/` holds upstream's Max test patchers and `.scd` fixtures, plus `sc3-channels.maxpat` for outlet order. Fixtures resolve by name through `[absolutepath]` instead of upstream's hard-coded absolute paths. Files carry an `sc3-` or `sc_code-` prefix, because Max resolves names across every package on the search path.
+
+- `examples/sc_code-snippets.txt` keys are names instead of `1` to `4`: `snip.echo`, `snip.steps`, `snip.sines`, `snip.drone`. Patches that type `snip.1` and so on must use the new names.
+
+- `info` ends with a `dsp64` line: blocks run, `numouts`, NULL output slots and the peak of the last output block. Peak 0 means the engine produced nothing; peak above 0 with silence means the loss is downstream.
 
 - Reference pages `docs/sc3~.maxref.xml` and `docs/sc_code.maxref.xml` document every message, attribute, argument, inlet and outlet registered in the source. Max shows them in the reference window and in the help header.
 

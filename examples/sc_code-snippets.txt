@@ -10,7 +10,7 @@
 # (one undo step) and nothing is evaluated -- the next Cmd+Return evaluates it.
 
 
-### 1
+### echo
 (
 Ndef(\a, {
 	var l=LocalIn.ar+
@@ -28,7 +28,7 @@ Ndef(\a, {
 )
 Ndef(\a).clear(10)
 
-### 2
+### steps
 (
 Ndef(\b, {
 	var k;
@@ -50,7 +50,7 @@ Ndef(\b, {
 )
 Ndef(\b).clear(10)
 
-### 3
+### sines
 (
 Ndef(\c, {
 	var f={rrand(0.2, 2.0)};
@@ -65,7 +65,7 @@ Ndef(\c, {
 )
 Ndef(\c).clear(10)
 
-### 4
+### drone
 (
 Ndef(\d,{
 	{

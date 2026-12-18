@@ -825,7 +825,7 @@
                                     "patching_rect": [ 20.0, 225.0, 620.0, 200.0 ],
                                     "sc_code_caret": 0,
                                     "sc_code_scroll": 0,
-                                    "sc_code_text": "// Put the caret on the next line and press Cmd+Return, twice:\nsnip.1\n",
+                                    "sc_code_text": "// Put the caret on the next line and press Cmd+Return, twice:\nsnip.echo\n",
                                     "snippets": ""
                                 }
                             },

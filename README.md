@@ -314,8 +314,8 @@ the body (caret at the end, a single undo step) and **nothing is evaluated** —
 is left untouched and Max's console lists the keys that are available.
 
 The release ships a working example: `examples/sc_code-snippets.txt`, four `Ndef`s (`\a` …
-`\d`, keys `1` … `4`). Nothing has to be set up first; point the editor at it (inspector or
-message) and try `snip.1` … `snip.4`.
+`\d`, keys `echo`, `steps`, `sines`, `drone`). Nothing has to be set up first; point the editor at it
+(inspector or message) and try `snip.echo`.
 
 ## Known limits
 
@@ -385,6 +385,10 @@ For x86_64, build both SuperCollider and the externals for that slice
 `make test` checks each built bundle: architecture, ad-hoc signature, no dynamic dependency
 outside macOS, Max and the bundle, and that every symbol looked up in Max's flat namespace
 is exported by the Max at `MAX_APP`. Without that Max the symbol checks are skipped.
+
+`patchers/tests/` holds manual test patchers for Max, with their `.scd` fixtures. The package
+must be on Max's search path (`make link`), because the patchers locate fixtures by name.
+`sc3-channels.maxpat` checks that outlet index equals channel.
 
 The headless engine and editor suite (156 engine checks, 1157 editor checks, a 9-case
 failure matrix) is **not** part of this tree; it lives with the upstream development
