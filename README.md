@@ -385,14 +385,16 @@ For x86_64, build both SuperCollider and the externals for that slice
 `make test` checks each built bundle: architecture, ad-hoc signature, no dynamic dependency
 outside macOS, Max and the bundle, and that every symbol looked up in Max's flat namespace
 is exported by the Max at `MAX_APP`. Without that Max the symbol checks are skipped.
+It also runs upstream's `sc_code` editor core suites: 16 suites, 1367 checks, no Max needed.
 
 `patchers/tests/` holds manual test patchers for Max, with their `.scd` fixtures. The package
 must be on Max's search path (`make link`), because the patchers locate fixtures by name.
 `sc3-channels.maxpat` checks that outlet index equals channel.
 
-The headless engine and editor suite (156 engine checks, 1157 editor checks, a 9-case
-failure matrix) is **not** part of this tree; it lives with the upstream development
-repository.
+`make test-engine` runs upstream's `sc3~` engine suites against the bundled library: boot,
+eval, audio at 48 and 44.1 kHz, several instances, reopen, audio input, and a 9-case failure
+matrix. They boot sclang and scsynth, take about 45 s, and are not part of `make test`.
+`fail_test`'s version cases also read the app at `SC_APP`.
 
 ## License
 

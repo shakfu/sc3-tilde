@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # Builds both externals on Apple Silicon, runs the bundle checks (`make test`) and
-# uploads the Max package. The headless engine/editor suite is not in this tree.
+# uploads the Max package.
 name: build
 
 on:

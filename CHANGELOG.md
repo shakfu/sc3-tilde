@@ -28,6 +28,10 @@ Changes in this fork, relative to upstream [gus74vv/sc3-tilde](https://github.co
 
 - `examples/sc_code-snippets.txt` keys are names instead of `1` to `4`: `snip.echo`, `snip.steps`, `snip.sines`, `snip.drone`. Patches that type `snip.1` and so on must use the new names.
 
+- `make test` runs upstream's `sc_code` unit tests (`source/projects/sc_code/tests/`): 16 suites, 1367 checks of the pure C++ editor core, built against a static `sc_code_core` library.
+
+- `make test-engine` runs upstream's headless engine tests (`source/projects/sc3_tilde/tests/`): `engine_test` (at 48 and 44.1 kHz), `multi_test`, `reopen_test`, `input_test` and the 9-case `fail_test`. They use the bundle's `Contents/Resources` as the class library, which is how `sc3~` runs, in place of upstream's installed-app default. They take about 45 s, so `make test` leaves them out. Upstream's `selfcontained_test` is left out; `quarks_test` covers the same Extensions and Quarks cases.
+
 - `info` ends with a `dsp64` line: blocks run, `numouts`, NULL output slots and the peak of the last output block. Peak 0 means the engine produced nothing; peak above 0 with silence means the loss is downstream.
 
 - Reference pages `docs/sc3~.maxref.xml` and `docs/sc_code.maxref.xml` document every message, attribute, argument, inlet and outlet registered in the source. Max shows them in the reference window and in the help header.

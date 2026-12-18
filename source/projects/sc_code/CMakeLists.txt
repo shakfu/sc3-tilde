@@ -11,10 +11,8 @@ set(BUNDLE_IDENTIFIER "sc_code")
 set(COPYRIGHT_STRING "GPLv3")
 set(EXCLUDE_FROM_COLLECTIVES "no")
 
-add_library(${PROJECT_NAME} MODULE
-    sc_code.cpp
-    sc_clipboard.mm
-    sc_filedialog.mm
+# Pure C++ editor core: no Max, no AppKit. Shared by the bundle and the unit tests.
+set(SC_CODE_CORE_SRC
     sc_bar.cpp
     sc_blink.cpp
     sc_bracket.cpp
@@ -31,6 +29,13 @@ add_library(${PROJECT_NAME} MODULE
     sc_snip.cpp
     sc_theme.cpp
     sc_wrap.cpp
+)
+
+add_library(${PROJECT_NAME} MODULE
+    sc_code.cpp
+    sc_clipboard.mm
+    sc_filedialog.mm
+    ${SC_CODE_CORE_SRC}
     # Required for UI objects: jbox_new() reads the symbols jpatcher_syms_init() fills.
     "${MAX_SDK_INCLUDES}/common/jpatcher_syms.c"
 )
@@ -55,3 +60,17 @@ add_test(NAME sc_code_bundle
 add_test(NAME sc_code_symbols
     COMMAND python3 "${PACKAGE_SCRIPTS}/check_flat_symbols.py" "${SC_CODE_MXO}" --max "${MAX_APP}")
 set_tests_properties(sc_code_symbols PROPERTIES SKIP_RETURN_CODE 77)
+
+# Headless unit tests of the editor core (upstream's suites).
+add_library(sc_code_core STATIC ${SC_CODE_CORE_SRC})
+target_compile_features(sc_code_core PUBLIC cxx_std_17)
+target_compile_options(sc_code_core PRIVATE -Wall -Wextra -Wno-unused-parameter)
+foreach(_t bar blink bracket buffer call complete highlight indent index lexer path region
+           scroll snip theme wrap)
+    add_executable(sc_code_${_t}_test tests/${_t}_test.cpp)
+    set_target_properties(sc_code_${_t}_test PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
+    target_compile_options(sc_code_${_t}_test PRIVATE -Wall -Wextra -Wno-unused-parameter)
+    target_link_libraries(sc_code_${_t}_test PRIVATE sc_code_core)
+    add_test(NAME sc_code_${_t} COMMAND sc_code_${_t}_test)
+endforeach()

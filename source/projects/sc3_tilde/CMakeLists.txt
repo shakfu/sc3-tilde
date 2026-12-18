@@ -159,18 +159,45 @@ set_tests_properties(sc3_tilde_symbols PROPERTIES SKIP_RETURN_CODE 77)
 
 # Headless: user Extension + Quark under the bundled library, and the degraded boot.
 # In bin/ so libsndfile's @loader_path/../Frameworks id resolves to the copy built above.
-add_executable(sc3_quarks_test tests/quarks_test.cpp Sc3Engine.cpp)
-add_dependencies(sc3_quarks_test sc3_sndfile ${PROJECT_NAME})
-set_target_properties(sc3_quarks_test PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
-target_include_directories(sc3_quarks_test PRIVATE ${SC_INCLUDES})
-target_include_directories(sc3_quarks_test SYSTEM PRIVATE ${SC_SYSTEM_INCLUDES})
-target_compile_features(sc3_quarks_test PRIVATE cxx_std_17)
-target_compile_options(sc3_quarks_test PRIVATE ${SC_WARNINGS})
-target_link_libraries(sc3_quarks_test PRIVATE ${SC_LIBS})
+# The engine without Max, for the headless tests.
+add_library(sc3_engine STATIC Sc3Engine.cpp)
+add_dependencies(sc3_engine sc3_sndfile)
+target_include_directories(sc3_engine PUBLIC ${SC_INCLUDES})
+target_include_directories(sc3_engine SYSTEM PUBLIC ${SC_SYSTEM_INCLUDES})
+target_compile_features(sc3_engine PUBLIC cxx_std_17)
+target_compile_options(sc3_engine PRIVATE ${SC_WARNINGS})
+target_link_libraries(sc3_engine PUBLIC ${SC_LIBS})
+
+foreach(_t quarks engine multi reopen input fail)
+    add_executable(sc3_${_t}_test tests/${_t}_test.cpp)
+    add_dependencies(sc3_${_t}_test ${PROJECT_NAME})
+    set_target_properties(sc3_${_t}_test PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
+    target_compile_options(sc3_${_t}_test PRIVATE ${SC_WARNINGS})
+    target_link_libraries(sc3_${_t}_test PRIVATE sc3_engine)
+endforeach()
 foreach(_mode ok broken appwrong)
     add_test(NAME sc3_tilde_quarks_${_mode}
         COMMAND sc3_quarks_test "${SC3_MXO}/Contents/Resources" ${_mode})
 endforeach()
 add_test(NAME sc3_tilde_quarks_app
     COMMAND sc3_quarks_test "${SC3_MXO}/Contents/Resources" app "${SC_APP}")
+
+# Upstream's engine suites, against the bundled library as sc3~ configures it.
+# fail_test's version cases fake apps from SC3_APP_PATH's Resources.
+set(SC3_TEST_ENV
+    "SC3_CL_DIR=${SC3_MXO}/Contents/Resources"
+    "SC3_COMPAT_DIR=${SC3_MXO}/Contents/Resources/SCMaxCompat"
+    "SC3_APP_PATH=${SC_APP}")
+add_test(NAME sc3_tilde_engine COMMAND sc3_engine_test)
+add_test(NAME sc3_tilde_engine_44k COMMAND sc3_engine_test)
+add_test(NAME sc3_tilde_multi COMMAND sc3_multi_test)
+add_test(NAME sc3_tilde_reopen COMMAND sc3_reopen_test)
+add_test(NAME sc3_tilde_input COMMAND sc3_input_test)
+add_test(NAME sc3_tilde_fail COMMAND sc3_fail_test)
+set_tests_properties(sc3_tilde_engine sc3_tilde_engine_44k sc3_tilde_multi sc3_tilde_reopen
+    sc3_tilde_input sc3_tilde_fail PROPERTIES ENVIRONMENT "${SC3_TEST_ENV}")
+set_tests_properties(sc3_tilde_engine_44k PROPERTIES ENVIRONMENT "${SC3_TEST_ENV};SC3_SR=44100")
+# Not in `make test`: run with `make test-engine` (ctest -L engine).
+set_tests_properties(sc3_tilde_engine sc3_tilde_engine_44k sc3_tilde_multi sc3_tilde_reopen
+    sc3_tilde_input sc3_tilde_fail PROPERTIES LABELS engine)

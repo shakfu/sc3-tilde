@@ -19,7 +19,7 @@ define section
 	@echo "== $(1)"
 endef
 
-.PHONY: all build test clean reset setup update-submodules link sc
+.PHONY: all build test test-engine clean reset setup update-submodules link sc
 
 all: build
 
@@ -29,7 +29,11 @@ build:
 		cmake --build . --config Release
 
 test: build
-	@cd build && ctest -C Release --output-on-failure
+	@cd build && ctest -C Release --output-on-failure -LE engine
+
+# Upstream's headless engine suites: boot sclang + scsynth, about 45 s.
+test-engine: build
+	@cd build && ctest -C Release --output-on-failure -L engine
 
 clean:
 	@rm -rf externals/*.mxo
